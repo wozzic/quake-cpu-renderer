@@ -429,3 +429,6 @@ FodyWeavers.xsd
 *.pak
 *.bsp
 *.lmp
+
+# Keep vendored SDL3 binaries (the template's x64/ rule would hide them)
+!external/SDL3/lib/x64/
