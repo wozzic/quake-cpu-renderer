@@ -3,5 +3,5 @@
     <Platform Name="x64" />
     <Platform Name="x86" />
   </Configurations>
-  <Project Path="quake-cpu-renderer.vcxproj" />
+  <Project Path="quake-cpu-renderer.vcxproj" Id="9656c7cb-f8a3-42fb-9532-8adbbaa08ae3" />
 </Solution>
