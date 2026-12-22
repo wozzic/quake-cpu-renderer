@@ -1,6 +1,8 @@
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_main.h>
 #include <iostream>
+#include <vector>
+#include <cstdint>
 
 int main(int argc, char* argv[])
 {
@@ -17,7 +19,6 @@ int main(int argc, char* argv[])
 	const int kRenderWidth{ 640 };
 
 	SDL_Window* window{ SDL_CreateWindow("quake-cpu-renderer", kRenderWidth, kRenderHeight, 0) };
-
 	if (window == nullptr)
 	{
 		std::cout << SDL_GetError() << '\n';
@@ -25,9 +26,28 @@ int main(int argc, char* argv[])
 		return 1;
 	}
 
-	// begin event-polling loop
+	SDL_Renderer* renderer{ SDL_CreateRenderer(window, nullptr) };
+	if (renderer == nullptr)
+	{
+		std::cout << SDL_GetError() << '\n';
+		SDL_DestroyWindow(window);
+		SDL_Quit();
+		return 1;
+	}
+
+	SDL_Texture* texture{ SDL_CreateTexture(renderer, SDL_PIXELFORMAT_XRGB8888, SDL_TEXTUREACCESS_STREAMING, kRenderWidth, kRenderHeight) };
+	if (texture == nullptr)
+	{
+		std::cout << SDL_GetError() << '\n';
+		SDL_DestroyRenderer(renderer);
+		SDL_DestroyWindow(window);
+		SDL_Quit();
+		return 1;
+	}
+
 	bool running{ true };
 	SDL_Event event{};
+	std::vector<uint32_t> pixels(kRenderWidth * kRenderHeight, 0x00FF0000);
 
 	while (running)
 	{
@@ -36,8 +56,16 @@ int main(int argc, char* argv[])
 			if (event.type == SDL_EVENT_QUIT || (event.type == SDL_EVENT_KEY_DOWN && event.key.key == SDLK_ESCAPE))
 				running = false;
 		}
+
+		// the literal 4 in UpdateTexture is part of the pitch argument, which is how many bytes there are in a row.
+		// my pixel representation has 4 bytes per pixel so for the full row it's 4 * width
+		SDL_UpdateTexture(texture, nullptr, pixels.data(), 4 * kRenderWidth);
+		SDL_RenderTexture(renderer, texture, nullptr, nullptr);
+		SDL_RenderPresent(renderer);
 	}
 
+	SDL_DestroyTexture(texture);
+	SDL_DestroyRenderer(renderer);
 	SDL_DestroyWindow(window);
 
 	SDL_Quit();

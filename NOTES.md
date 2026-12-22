@@ -1,1 +1,2 @@
 Linking: include and library paths point to external/SDL3, SDL3.lib is in Additional Dependencies, and a post-build step copies SDL3.dll into $(OutDir). Startup check prints matching header and DLL versions (3004022).
+XRGB8888s instead of 24-bit RBG
