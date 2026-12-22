@@ -1,2 +1,11 @@
 Linking: include and library paths point to external/SDL3, SDL3.lib is in Additional Dependencies, and a post-build step copies SDL3.dll into $(OutDir). Startup check prints matching header and DLL versions (3004022).
-XRGB8888s instead of 24-bit RBG
+
+## Stage 0
+Working: the window closes on Escape or the X button. A CPU pixel buffer (solid red, 640x480) reaches the screen through a streaming texture.
+
+Decisions:
+- XRGB8888 instead of 24-bit RGB: each pixel is one 32-bit integer, so it can be written in a single assignment and indexed with y * width + x. The cost is one unused byte per pixel.
+- Streaming texture instead of static: the CPU replaces the image every frame.
+- SDL_UpdateTexture instead of locking: the renderer draws into its own buffer, which it can read and keep between frames, and SDL only receives a copy. SDL's docs recommend locking for frequent updates, so measure both in Stage 8.
+
+Next action: draw a test pattern that would look obviously wrong if it were flipped, mirrored, or had red and blue swapped.
