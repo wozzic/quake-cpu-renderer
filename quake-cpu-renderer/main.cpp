@@ -17,8 +17,10 @@ int main(int argc, char* argv[])
 
 	const int kRenderHeight{ 480 };
 	const int kRenderWidth{ 640 };
+	const int kWindowHeight{ 960 };
+	const int kWindowWidth{ 1280 };
 
-	SDL_Window* window{ SDL_CreateWindow("quake-cpu-renderer", kRenderWidth, kRenderHeight, 0) };
+	SDL_Window* window{ SDL_CreateWindow("quake-cpu-renderer", kWindowWidth, kWindowHeight, SDL_WINDOW_RESIZABLE) };
 	if (window == nullptr)
 	{
 		std::cout << SDL_GetError() << '\n';
@@ -44,6 +46,8 @@ int main(int argc, char* argv[])
 		SDL_Quit();
 		return 1;
 	}
+
+	SDL_SetTextureScaleMode(texture, SDL_SCALEMODE_NEAREST);
 
 	bool running{ true };
 	SDL_Event event{};
