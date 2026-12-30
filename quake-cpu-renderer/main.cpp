@@ -51,7 +51,7 @@ int main(int argc, char* argv[])
 
 	bool running{ true };
 	SDL_Event event{};
-	std::vector<uint32_t> pixels(kRenderWidth * kRenderHeight, 0x00FF0000);
+	std::vector<uint32_t> pixels(kRenderWidth * kRenderHeight, 0x00000000);
 
 	// test pattern
 	for (int i{ 0 }; i < pixels.size(); i++)
@@ -59,20 +59,25 @@ int main(int argc, char* argv[])
 		int x{ i % kRenderWidth };
 		int y{ i / kRenderWidth };
 
-		if (y >= kRenderHeight / 2)
-			pixels[i] = 0x0000FF00;
-		else if (x >= kRenderWidth / 2)
-			pixels[i] = 0x0000FFFF;
+		pixels[i] = (x * 255) / (kRenderWidth - 1);
 	}
 
 	while (running)
 	{
-		// inner loop to manage inputs/events from the user until the queue is exhausted
 		while (SDL_PollEvent(&event)) {
 			if (event.type == SDL_EVENT_QUIT || (event.type == SDL_EVENT_KEY_DOWN && event.key.key == SDLK_ESCAPE))
 				running = false;
 		}
 		
+		// animating the gradient to slide left and then reset at maximum blueness
+		for (int i{ 0 }; i < pixels.size(); i++)
+		{
+			pixels[i]++;
+
+			if (pixels[i] > 0x000000FF)
+				pixels[i] = 0x00000000;
+		}
+
 		// the literal 4 in UpdateTexture is part of the pitch argument, which is how many bytes there are in a row.
 		// my pixel representation has 4 bytes per pixel so for the full row it's 4 * width
 		SDL_UpdateTexture(texture, nullptr, pixels.data(), 4 * kRenderWidth);

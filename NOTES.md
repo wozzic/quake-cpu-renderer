@@ -10,5 +10,8 @@ Decisions:
 - SDL_UpdateTexture instead of locking: the renderer draws into its own buffer, which it can read and keep between frames, and SDL only receives a copy. SDL's docs recommend locking for frequent updates, so measure both in Stage 8.
 - Currently, the render size is different than the window size so that the CPU will be able to compute the pixel buffer smoothly fast enough for a 30 FPS target. Raising the render size means raising the time to compute the whole buffer.
 - We use nearest scaling instead of linear scaling to avoid blending or the creation of new pixel colors that the pixel buffer didn't intend to display.
+- Multiply before we divide in the gradient math so that the maximum RGB value scales properly with the maximum render width value. If you divide before you multiply, the value is cut off from the division which will just result in 0 and 255 * 0 is 0.
+- Divide by kRenderWidth - 1 instead of kRenderWidth because the maximum x value an index can have is 639 and not 640.
+- Wrap each pixel after 0x000000FF instead of 0x00FFFFFF so that it doesn't reset to black and then slowly work its way up to green, reset to black again, then up to red before finally resetting to black before blue.
 
-Next action: animate a gradient in the pixel buffer, so the image changes every frame.
+Next action: recompute the gradient every frame from x and a frame counter, instead of adding 1 to the stored pixels. Then frame timing.
