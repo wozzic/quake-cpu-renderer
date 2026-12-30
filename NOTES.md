@@ -2,7 +2,7 @@ Linking: include and library paths point to external/SDL3, SDL3.lib is in Additi
 The y-coordinate uses the width because the y position only increments after the index has passed through an entire row, and a row is width units long. 
 
 ## Stage 0
-Working: the window closes on Escape or the X button. A CPU pixel buffer (test pattern, 640x480) reaches the screen through a streaming texture. Scaled to a resizeable 1280x960 window.
+Working: the window closes on Escape or the X button. A CPU pixel buffer (animated blue gradient, 640x480) reaches the screen through a streaming texture. Scaled to a resizeable 1280x960 window.
 
 Decisions:
 - XRGB8888 instead of 24-bit RGB: each pixel is one 32-bit integer, so it can be written in a single assignment and indexed with y * width + x. The cost is one unused byte per pixel.
@@ -13,5 +13,6 @@ Decisions:
 - Multiply before we divide in the gradient math so that the maximum RGB value scales properly with the maximum render width value. If you divide before you multiply, the value is cut off from the division which will just result in 0 and 255 * 0 is 0.
 - Divide by kRenderWidth - 1 instead of kRenderWidth because the maximum x value an index can have is 639 and not 640.
 - Wrap each pixel after 0x000000FF instead of 0x00FFFFFF so that it doesn't reset to black and then slowly work its way up to green, reset to black again, then up to red before finally resetting to black before blue.
+- Compute each pixel from x and frameCount instead of adding 1 to the stored pixel so new pixels don't rely on old ones.
 
-Next action: recompute the gradient every frame from x and a frame counter, instead of adding 1 to the stored pixels. Then frame timing.
+Next action: frame timing. Measure how long each frame takes, then make the gradient's speed independent of the frame rate.
