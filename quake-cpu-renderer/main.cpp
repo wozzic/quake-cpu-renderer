@@ -50,7 +50,9 @@ int main(int argc, char* argv[])
 	SDL_SetTextureScaleMode(texture, SDL_SCALEMODE_NEAREST);
 
 	std::vector<uint32_t> pixels(kRenderWidth * kRenderHeight, 0x00000000);
-	int frameCount{};
+	double shift{};
+	const int kStepsPerSecond{ 30 };
+	uint64_t lastUpdated{ SDL_GetTicksNS() };
 
 	SDL_Event event{};
 	bool running{ true };
@@ -61,6 +63,11 @@ int main(int argc, char* argv[])
 			if (event.type == SDL_EVENT_QUIT || (event.type == SDL_EVENT_KEY_DOWN && event.key.key == SDLK_ESCAPE))
 				running = false;
 		}
+
+		uint64_t curTime{ SDL_GetTicksNS() };
+
+		// delta time * speed
+		shift += ((curTime - lastUpdated) / 1'000'000'000.0) * kStepsPerSecond;
 		
 		// animating the gradient to slide left and then reset at maximum blueness
 		for (int i{ 0 }; i < pixels.size(); i++)
@@ -68,10 +75,11 @@ int main(int argc, char* argv[])
 			int x{ i % kRenderWidth };
 			//int y{ i / kRenderWidth }; -- UNUSED
 
-			pixels[i] = (((x * 255) / (kRenderWidth - 1)) + frameCount) % 256;
+			pixels[i] = (((x * 255) / (kRenderWidth - 1)) + static_cast<int>(shift));
+			pixels[i] %= 256;
 		}
 
-		frameCount++;
+		lastUpdated = curTime;
 
 		// the literal 4 in UpdateTexture is part of the pitch argument, which is how many bytes there are in a row.
 		// my pixel representation has 4 bytes per pixel so for the full row it's 4 * width

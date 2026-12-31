@@ -14,5 +14,9 @@ Decisions:
 - Divide by kRenderWidth - 1 instead of kRenderWidth because the maximum x value an index can have is 639 and not 640.
 - Wrap each pixel after 0x000000FF instead of 0x00FFFFFF so that it doesn't reset to black and then slowly work its way up to green, reset to black again, then up to red before finally resetting to black before blue.
 - Compute each pixel from x and frameCount instead of adding 1 to the stored pixel so new pixels don't rely on old ones.
+- We move by elapsed time rather than adding 1 per frame so the state changes at the same rate regardless of CPU speed.
+- The shift starts as a double instead of an int because the amount of the action that needs to be computed is likely not going to be a full action (integer) since it was last computed but rather part of one.
+- lastUpdated = curTime so we measure the actual time the new frame started being computed rather than the time since the computation ended.
+- Delta time and the speed/actions/pace need to be the same unit of time. The current math exists to make seconds passed multiplied by actions per second.
 
-Next action: frame timing. Measure how long each frame takes, then make the gradient's speed independent of the frame rate.
+Next action: FPS counter. Use the measured frame time to work out and show frames per second.
