@@ -53,6 +53,9 @@ int main(int argc, char* argv[])
 	double shift{};
 	const int kStepsPerSecond{ 30 };
 	uint64_t lastUpdated{ SDL_GetTicksNS() };
+	int frameAccumulator{};
+	double secondsAccumulator{};
+	int fps{};
 
 	SDL_Event event{};
 	bool running{ true };
@@ -65,9 +68,8 @@ int main(int argc, char* argv[])
 		}
 
 		uint64_t curTime{ SDL_GetTicksNS() };
-
-		// delta time * speed
-		shift += ((curTime - lastUpdated) / 1'000'000'000.0) * kStepsPerSecond;
+		double deltaTimeSeconds{ (curTime - lastUpdated) / 1'000'000'000.0 };
+		shift += deltaTimeSeconds * kStepsPerSecond;
 		
 		// animating the gradient to slide left and then reset at maximum blueness
 		for (int i{ 0 }; i < pixels.size(); i++)
@@ -79,12 +81,25 @@ int main(int argc, char* argv[])
 			pixels[i] %= 256;
 		}
 
+		frameAccumulator++;
+		secondsAccumulator += deltaTimeSeconds;
+		
+		if (secondsAccumulator >= 0.5)
+		{
+			fps = frameAccumulator / secondsAccumulator;
+
+			secondsAccumulator = 0;
+			frameAccumulator = 0;
+		}
+
 		lastUpdated = curTime;
 
 		// the literal 4 in UpdateTexture is part of the pitch argument, which is how many bytes there are in a row.
 		// my pixel representation has 4 bytes per pixel so for the full row it's 4 * width
 		SDL_UpdateTexture(texture, nullptr, pixels.data(), 4 * kRenderWidth);
 		SDL_RenderTexture(renderer, texture, nullptr, nullptr);
+		SDL_SetRenderDrawColor(renderer, 255, 255, 255, SDL_ALPHA_OPAQUE);
+		SDL_RenderDebugTextFormat(renderer, 0, 0, "FPS: %d", fps);
 		SDL_RenderPresent(renderer);
 	}
 

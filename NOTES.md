@@ -2,7 +2,7 @@ Linking: include and library paths point to external/SDL3, SDL3.lib is in Additi
 The y-coordinate uses the width because the y position only increments after the index has passed through an entire row, and a row is width units long. 
 
 ## Stage 0
-Working: the window closes on Escape or the X button. A CPU pixel buffer (animated blue gradient, 640x480) reaches the screen through a streaming texture. Scaled to a resizeable 1280x960 window.
+Working: the window closes on Escape or the X button. A CPU pixel buffer (animated blue gradient, 640x480) reaches the screen through a streaming texture. Scaled to a resizeable 1280x960 window with FPS counter in the top left.
 
 Decisions:
 - XRGB8888 instead of 24-bit RGB: each pixel is one 32-bit integer, so it can be written in a single assignment and indexed with y * width + x. The cost is one unused byte per pixel.
@@ -18,5 +18,7 @@ Decisions:
 - The shift starts as a double instead of an int because the amount of the action that needs to be computed is likely not going to be a full action (integer) since it was last computed but rather part of one.
 - lastUpdated = curTime so we measure the actual time the new frame started being computed rather than the time since the computation ended.
 - Delta time and the speed/actions/pace need to be the same unit of time. The current math exists to make seconds passed multiplied by actions per second.
+- The average is over half a second so that it remains a readable number but updates enough to where it's accurate. If it were over the whole run, FPS would stabilize the longer the program ran and would become less accurate over time.
+- Reset the saved seconds to 0 with the frame count so both cover the same time window. Leftover time would belong to a frame that was already counted.
 
-Next action: FPS counter. Use the measured frame time to work out and show frames per second.
+Next action: start Stage 1 by drawing a line between two points in the pixel buffer
