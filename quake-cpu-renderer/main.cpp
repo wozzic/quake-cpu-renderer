@@ -4,6 +4,11 @@
 #include <vector>
 #include <cstdint>
 
+bool isQuitEvent(const SDL_Event& event)
+{
+	return (event.type == SDL_EVENT_QUIT || (event.type == SDL_EVENT_KEY_DOWN && event.key.key == SDLK_ESCAPE));
+}
+
 int main(int argc, char* argv[])
 {
 	if (!SDL_Init(SDL_INIT_VIDEO))
@@ -63,8 +68,9 @@ int main(int argc, char* argv[])
 	while (running)
 	{
 		while (SDL_PollEvent(&event)) {
-			if (event.type == SDL_EVENT_QUIT || (event.type == SDL_EVENT_KEY_DOWN && event.key.key == SDLK_ESCAPE))
+			if (isQuitEvent(event))
 				running = false;
+			// TODO: create HandleEvent() and have it here in the else branch
 		}
 
 		uint64_t curTime{ SDL_GetTicksNS() };
