@@ -44,7 +44,7 @@ void drawLine(std::vector<uint32_t>& pixels, int startingX, int startingY, int e
 		double column = startingX;
 		for (int i{ startingY }; i <= endY; i++)
 		{
-			pixels[(i * kRenderWidth) + column] = 0x00FFFFFF;
+			pixels[(i * kRenderWidth) + static_cast<int>(column)] = 0x00FFFFFF;
 			column += slope;
 		}
 	}

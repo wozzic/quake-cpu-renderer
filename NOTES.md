@@ -26,6 +26,6 @@ Decisions:
 - Keep row as a double and only cast it when indexing: each pass usually moves part of a row, and casting any earlier would lose that part.
 - Swap the two points if the loop would have to count backwards: it only counts up, so otherwise it never runs. Both x and y get swapped because they belong to the same point. Swapping only x draws a line between two different corners.
 - Loop over rows instead of columns when the line is taller than it is wide: looping over columns guarantees a pixel in every column, but a tall line moves more than one row per column, so rows get skipped and leave gaps. Looping over rows guarantees a pixel in every row.
-
 - Invert the slope for tall lines (columns / rows instead of rows / columns): the loop moves one row at a time, so we need to know how many columns to move per row.
-Next action: start Stage 1 by drawing a line between two points in the pixel buffer
+
+Next action: fill the triangle with one solid color
