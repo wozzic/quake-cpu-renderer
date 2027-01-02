@@ -3,10 +3,31 @@
 #include <iostream>
 #include <vector>
 #include <cstdint>
+#include <utility>
 
 bool isQuitEvent(const SDL_Event& event)
 {
 	return (event.type == SDL_EVENT_QUIT || (event.type == SDL_EVENT_KEY_DOWN && event.key.key == SDLK_ESCAPE));
+}
+
+// drawing a line between two points
+void drawLine(std::vector<uint32_t>& pixels, int startingX, int startingY, int endX, int endY, const int kRenderWidth)
+{
+
+	if (startingX > endX)
+	{
+		std::swap(startingX, endX);
+		std::swap(startingY, endY);
+	}
+
+	double slope = (static_cast<double>(endY) - static_cast<double>(startingY)) / (static_cast<double>(endX) - static_cast<double>(startingX));
+
+	double row = startingY;
+	for (int i{ startingX }; i <= endX; i++)
+	{
+		pixels[(static_cast<int>(row) * kRenderWidth) + i] = 0x00FFFFFF;
+		row += slope;
+	}
 }
 
 int main(int argc, char* argv[])
@@ -87,19 +108,8 @@ int main(int argc, char* argv[])
 			pixels[i] %= 256;
 		}
 
-		// drawing a line between two points
-		int startingX{ 0 };
-		int startingY{ kRenderHeight - 1 };
-		int endX{ kRenderWidth - 1};
-		int endY{ 0 };
-		double slope = (static_cast<double>(endY) - static_cast<double>(startingY)) / (static_cast<double>(endX) - static_cast<double>(startingX));
-
-		double row = startingY;
-		for (int i{ startingX }; i <= endX; i++)
-		{
-			pixels[(static_cast<int>(row) * kRenderWidth) + i] = 0x00FFFFFF;
-			row += slope;
-		}
+		drawLine(pixels, 0, kRenderHeight - 1, kRenderWidth - 1, 0, kRenderWidth);
+		drawLine(pixels, kRenderWidth - 1, kRenderHeight - 1, 0, 0, kRenderWidth);
 
 		frameAccumulator++;
 		secondsAccumulator += deltaTimeSeconds;
