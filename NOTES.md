@@ -1,8 +1,8 @@
 Linking: include and library paths point to external/SDL3, SDL3.lib is in Additional Dependencies, and a post-build step copies SDL3.dll into $(OutDir). Startup check prints matching header and DLL versions (3004022).
 The y-coordinate uses the width because the y position only increments after the index has passed through an entire row, and a row is width units long. 
 
-## Stage 0
-Working: the window closes on Escape or the X button. A CPU pixel buffer (animated blue gradient, 640x480) reaches the screen through a streaming texture. Scaled to a resizeable 1280x960 window with FPS counter in the top left.
+## Stage 1
+Working: drawLine draws a white line between any two points in the pixel buffer, in any direction and at any steepness. Three calls draw a triangle outline over the gradient.
 
 Decisions:
 - XRGB8888 instead of 24-bit RGB: each pixel is one 32-bit integer, so it can be written in a single assignment and indexed with y * width + x. The cost is one unused byte per pixel.
@@ -20,5 +20,12 @@ Decisions:
 - Delta time and the speed/actions/pace need to be the same unit of time. The current math exists to make seconds passed multiplied by actions per second.
 - The average is over half a second so that it remains a readable number but updates enough to where it's accurate. If it were over the whole run, FPS would stabilize the longer the program ran and would become less accurate over time.
 - Reset the saved seconds to 0 with the frame count so both cover the same time window. Leftover time would belong to a frame that was already counted.
+- Pass pixels into drawLine by reference instead of by value: a copy would get drawn on and then thrown away, so nothing would reach the screen.
+- Work out the slope and starting row inside the while loop instead of once before it: when the camera moves, the triangle's corners land somewhere new on the screen, so every line has to be recalculated each frame. If row kept its value between frames, the second frame would start at the bottom and write past the end of the buffer.
+- Convert to double before dividing in the slope math: int division drops the decimals, so a slope of 0.75 becomes 0 and the line is flat. Multiplying first like in the gradient doesn't help here because the slope itself is a fraction.
+- Keep row as a double and only cast it when indexing: each pass usually moves part of a row, and casting any earlier would lose that part.
+- Swap the two points if the loop would have to count backwards: it only counts up, so otherwise it never runs. Both x and y get swapped because they belong to the same point. Swapping only x draws a line between two different corners.
+- Loop over rows instead of columns when the line is taller than it is wide: looping over columns guarantees a pixel in every column, but a tall line moves more than one row per column, so rows get skipped and leave gaps. Looping over rows guarantees a pixel in every row.
 
+- Invert the slope for tall lines (columns / rows instead of rows / columns): the loop moves one row at a time, so we need to know how many columns to move per row.
 Next action: start Stage 1 by drawing a line between two points in the pixel buffer
