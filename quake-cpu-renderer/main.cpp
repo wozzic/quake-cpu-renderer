@@ -87,6 +87,20 @@ int main(int argc, char* argv[])
 			pixels[i] %= 256;
 		}
 
+		// drawing a line between two points
+		int startingX{ 0 };
+		int startingY{ kRenderHeight - 1 };
+		int endX{ kRenderWidth - 1};
+		int endY{ 0 };
+		double slope = (static_cast<double>(endY) - static_cast<double>(startingY)) / (static_cast<double>(endX) - static_cast<double>(startingX));
+
+		double row = startingY;
+		for (int i{ startingX }; i <= endX; i++)
+		{
+			pixels[(static_cast<int>(row) * kRenderWidth) + i] = 0x00FFFFFF;
+			row += slope;
+		}
+
 		frameAccumulator++;
 		secondsAccumulator += deltaTimeSeconds;
 		
